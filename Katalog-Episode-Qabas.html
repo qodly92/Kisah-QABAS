@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#102f2a">
+  <title>Katalog Episode | Qabas</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root{--ink:#17322d;--muted:#698078;--green:#174a3d;--green2:#286b55;--cream:#f7f6ef;--gold:#d2ad63;--line:#e3e9e3;--white:#fff;--danger:#a63a3a;--shadow:0 12px 35px rgba(27,63,51,.08)}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:#fafbf8;color:var(--ink);font:15px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}a{color:inherit;text-decoration:none}img{max-width:100%;display:block}
+    .wrap{width:min(1200px,calc(100% - 36px));margin:auto}.hidden{display:none!important}.muted{color:var(--muted)}.small{font-size:13px}.center{text-align:center}.row{display:flex;align-items:center;gap:12px}.between{display:flex;align-items:center;justify-content:space-between;gap:16px}.stack{display:grid;gap:16px}
+    header{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.96);border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}.nav{min-height:74px;display:flex;align-items:center;gap:28px}.brand{font-size:25px;font-weight:850;letter-spacing:-1px;color:var(--green)}.brand span{color:var(--gold)}.navlinks{display:flex;align-items:center;gap:22px;flex:1}.navlinks a{font-weight:650;color:#4f665d}.navlinks a:hover{color:var(--green)}.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .btn{border:1px solid transparent;border-radius:10px;padding:10px 15px;font-weight:700;background:var(--green);color:white;display:inline-flex;align-items:center;justify-content:center;gap:7px}.btn:hover{filter:brightness(1.08)}.btn.secondary{background:#eef4ef;color:var(--green)}.btn.outline{background:white;color:var(--green);border-color:#cbdad0}.btn.danger{background:#fff0ef;color:var(--danger)}.btn.smallbtn{font-size:12px;padding:7px 10px}.iconbtn{border:0;background:none;color:inherit;font-size:20px;padding:5px}
+    .hero{background:linear-gradient(115deg,#10362c,#286552);color:white;position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:410px;height:410px;border:1px solid rgba(255,255,255,.13);border-radius:50%;right:-50px;top:-160px;box-shadow:0 0 0 55px rgba(255,255,255,.025),0 0 0 110px rgba(255,255,255,.025)}.hero-inner{padding:74px 0;position:relative;z-index:1;max-width:680px}.eyebrow{font-size:12px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:#d8bd7d}.hero h1{font-size:clamp(34px,5vw,56px);line-height:1.12;letter-spacing:-1.7px;margin:12px 0 15px}.hero p{font-size:17px;color:#deeee6;max-width:570px}.hero .btn{background:#e5c77e;color:#183c30;margin-top:12px}
+    main{min-height:55vh}.section{padding:48px 0}.section.alt{background:#f1f5ef}.section h2,.page-title{margin:0;font-size:clamp(25px,3vw,34px);letter-spacing:-.7px}.section-head{margin-bottom:22px}.section-head p{margin:4px 0 0}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:19px}
+    .card{background:white;border:1px solid var(--line);border-radius:15px;overflow:hidden;box-shadow:0 6px 20px rgba(27,63,51,.035);transition:transform .2s,box-shadow .2s}.card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}.thumb{aspect-ratio:16/9;background:linear-gradient(135deg,#dce9dc,#b8d0bd);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;color:#52725c}.thumb img{width:100%;height:100%;object-fit:cover}.placeholder{font-size:31px;font-weight:800;opacity:.65}.duration{position:absolute;right:9px;bottom:9px;background:rgba(0,0,0,.72);color:white;border-radius:5px;padding:2px 6px;font-size:11px}.cardbody{padding:15px}.tag{color:var(--green2);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.8px}.card h3{font-size:16px;line-height:1.4;margin:6px 0 9px}.card h3 a:hover{color:var(--green2)}.card p{margin:0;color:var(--muted);font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.cardfooter{border-top:1px solid #eff2ef;margin-top:13px;padding-top:10px;display:flex;justify-content:space-between;align-items:center}
+    .toolbar{display:grid;grid-template-columns:1fr 210px 180px;gap:10px;margin:24px 0}.input,select,textarea{width:100%;border:1px solid #d7e1d9;background:white;color:var(--ink);border-radius:9px;padding:11px 12px;outline:none}.input:focus,select:focus,textarea:focus{border-color:#6d9c7f;box-shadow:0 0 0 3px rgba(75,144,101,.12)}textarea{min-height:110px;resize:vertical}.empty{padding:45px 20px;text-align:center;background:white;border:1px dashed #cfddd2;border-radius:14px;color:var(--muted);grid-column:1/-1}.notice{padding:13px 16px;background:#fff8e5;border:1px solid #efddb0;border-radius:10px;color:#70571f;margin:16px 0}.error{background:#fff1f0;border-color:#f1c7c2;color:#922e29}.success{background:#ecf8ee;border-color:#c9e5ce;color:#246636}
+    .detail-grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(240px,1fr);gap:26px}.player{aspect-ratio:16/9;background:#12221d;border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:white;text-align:center}.player video,.player iframe{width:100%;height:100%;border:0}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:22px}.panel h3{margin:0 0 14px}.meta{display:flex;gap:15px;flex-wrap:wrap;color:var(--muted);font-size:13px}.description{white-space:pre-wrap}
+    .modal-backdrop{position:fixed;inset:0;background:rgba(10,30,24,.62);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}.modal{background:white;border-radius:16px;width:min(520px,100%);max-height:90vh;overflow:auto;padding:25px;box-shadow:0 25px 70px rgba(0,0,0,.2)}.modal.wide{width:min(780px,100%)}.modal h2{margin:0}.field{display:grid;gap:5px}.field label{font-weight:700;font-size:13px}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.full{grid-column:1/-1}.check{display:flex;gap:8px;align-items:center}.check input{width:auto}.tablewrap{overflow:auto}.table{width:100%;border-collapse:collapse;min-width:720px}.table th,.table td{text-align:left;padding:12px;border-bottom:1px solid var(--line);vertical-align:middle}.table th{font-size:12px;color:var(--muted);text-transform:uppercase}.badge{display:inline-block;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:800;background:#e7f4e9;color:#2f7040}.badge.draft{background:#fff1d4;color:#88621b}
+    footer{background:#10362c;color:#dcebe3;padding:38px 0;margin-top:30px}footer .brand{color:white}footer p{margin:7px 0}.toast{position:fixed;right:18px;bottom:18px;z-index:80;padding:13px 17px;background:#183e31;color:white;border-radius:10px;box-shadow:var(--shadow);max-width:calc(100% - 36px)}.toast.bad{background:#963d35}.loading{padding:50px;text-align:center;color:var(--muted)}
+    @media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.nav{flex-wrap:wrap;padding:12px 0;gap:12px}.navlinks{order:3;flex-basis:100%;overflow:auto;white-space:nowrap}.actions{margin-left:auto}.detail-grid{grid-template-columns:1fr}.toolbar{grid-template-columns:1fr 1fr}.toolbar input{grid-column:1/-1}}
+    @media(max-width:520px){.wrap{width:min(100% - 24px,1200px)}.grid{gap:10px}.cardbody{padding:11px}.card h3{font-size:14px}.hero-inner{padding:48px 0}.section{padding:34px 0}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}.toolbar{grid-template-columns:1fr}.toolbar input{grid-column:auto}.navlinks{gap:16px;font-size:13px}.actions .btn{padding:8px;font-size:12px}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#/">qabas<span>.</span></a>
+    <nav class="navlinks">
+      <a href="#/">Beranda</a>
+      <a href="#/katalog">Katalog</a>
+      <a href="#/favorit">Favorit</a>
+      <a href="#/admin" id="adminNav" class="hidden">Dashboard Admin</a>
+    </nav>
+    <div class="actions">
+      <button class="btn outline smallbtn" id="settingsBtn">⚙ Pengaturan</button>
+      <button class="btn smallbtn" id="authBtn">Masuk</button>
+    </div>
+  </div>
+</header>
+<main id="app"><div class="loading">Menyiapkan aplikasi…</div></main>
+<footer>
+  <div class="wrap between">
+    <div><div class="brand">qabas<span>.</span></div><p class="small">Katalog kisah dan episode pilihan.</p></div>
+    <div class="small">Dibangun dengan Supabase · <a href="#/katalog">Jelajahi katalog</a></div>
+  </div>
+</footer>
+<div id="modalRoot"></div>
+<div id="toast" class="toast hidden"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  // Alternatif: isi dua nilai ini langsung sebelum file diterbitkan.
+  // Hanya gunakan Publishable Key atau anon key. JANGAN gunakan service_role.
+  const DEFAULT_SUPABASE_URL = '';
+  const DEFAULT_SUPABASE_KEY = '';
+
+  const app = document.getElementById('app');
+  const modalRoot = document.getElementById('modalRoot');
+  const authBtn = document.getElementById('authBtn');
+  const adminNav = document.getElementById('adminNav');
+  const toastEl = document.getElementById('toast');
+
+  let client = null;
+  let session = null;
+  let episodes = [];
+  let favorites = new Set();
+  let adminEpisodes = [];
+  let authSubscription = null;
+  let renderVersion = 0;
+  let toastTimer;
+  let searchTimer;
+
+  const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+  }[c]));
+
+  function safeURL(value) {
+    if (!value) return '';
+    try {
+      const url = new URL(value);
+      return ['http:', 'https:'].includes(url.protocol) ? url.href : '';
+    } catch { return ''; }
+  }
+
+  function toast(message, bad = false) {
+    toastEl.textContent = message;
+    toastEl.className = 'toast' + (bad ? ' bad' : '');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.add('hidden'), 4000);
+  }
+
+  function formatDuration(seconds) {
+    if (seconds === null || seconds === undefined || seconds === '') return '';
+    const s = Number(seconds);
+    if (!Number.isFinite(s) || s < 0) return '';
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    const sec = Math.floor(s % 60);
+    return h ? `${h}:${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}` : `${m}:${String(sec).padStart(2,'0')}`;
+  }
+
+  function isAdmin() {
+    return session?.user?.app_metadata?.role === 'admin';
+  }
+
+  function openModal(html, wide = false) {
+    modalRoot.innerHTML = `<div class="modal-backdrop" id="modalBackdrop"><div class="modal ${wide ? 'wide' : ''}" role="dialog" aria-modal="true">${html}</div></div>`;
+    document.getElementById('modalBackdrop').addEventListener('click', event => {
+      if (event.target.id === 'modalBackdrop') closeModal();
+    });
+  }
+
+  function closeModal() { modalRoot.innerHTML = ''; }
+
+  function getConfig() {
+    return {
+      url: localStorage.getItem('qabas_supabase_url') || DEFAULT_SUPABASE_URL,
+      key: localStorage.getItem('qabas_supabase_key') || DEFAULT_SUPABASE_KEY
+    };
+  }
+
+  function connect() {
+    if (authSubscription) {
+      authSubscription.unsubscribe();
+      authSubscription = null;
+    }
+    client = null;
+    session = null;
+    favorites = new Set();
+    const {url, key} = getConfig();
+    if (!url || !key || !window.supabase) return false;
+    try {
+      client = window.supabase.createClient(url, key);
+      const {data} = client.auth.onAuthStateChange((_event, nextSession) => {
+        session = nextSession;
+        updateNav();
+        // Hindari pemanggilan Supabase sinkron di dalam callback auth.
+        setTimeout(() => refreshAndRender(), 0);
+      });
+      authSubscription = data.subscription;
+      return true;
+    } catch (err) {
+      console.error(err);
+      return false;
+    }
+  }
+
+  function updateNav() {
+    authBtn.textContent = session ? 'Keluar' : 'Masuk';
+    adminNav.classList.toggle('hidden', !isAdmin());
+  }
+
+  function showSettings() {
+    const config = getConfig();
+    openModal(`
+      <div class="between"><h2>Pengaturan Supabase</h2><button class="iconbtn" data-close aria-label="Tutup">×</button></div>
+      <p class="small muted">Salin Project URL dan Publishable Key / anon key dari Supabase. Pengaturan disimpan di browser ini.</p>
+      <form id="settingsForm" class="stack">
+        <div class="field"><label for="sbUrl">Project URL</label><input class="input" id="sbUrl" type="url" required placeholder="https://xxxx.supabase.co" value="${escapeHTML(config.url)}"></div>
+        <div class="field"><label for="sbKey">Publishable Key / anon key</label><textarea id="sbKey" required placeholder="Masukkan key publik">${escapeHTML(config.key)}</textarea></div>
+        <div class="notice small">Jangan masukkan <strong>service_role key</strong> atau secret key. Kunci admin harus tetap berada di server.</div>
+        <button class="btn" type="submit">Simpan dan hubungkan</button>
+      </form>`);
+    document.getElementById('settingsForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const url = document.getElementById('sbUrl').value.trim().replace(/\/+$/, '');
+      const key = document.getElementById('sbKey').value.trim();
+      if (!safeURL(url) || !key) return toast('Periksa URL dan key Supabase.', true);
+      localStorage.setItem('qabas_supabase_url', url);
+      localStorage.setItem('qabas_supabase_key', key);
+      closeModal();
+      if (!connect()) return toast('Gagal memulai koneksi Supabase.', true);
+      await initializeSession();
+      toast('Pengaturan disimpan. Memuat data…');
+      refreshAndRender();
+    });
+  }
+
+  function showAuth() {
+    if (!client) return showSettings();
+    openModal(`
+      <div class="between"><h2>Masuk atau daftar</h2><button class="iconbtn" data-close aria-label="Tutup">×</button></div>
+      <p class="small muted">Gunakan email dan kata sandi akun Supabase Anda.</p>
+      <form id="authForm" class="stack">
+        <div class="field"><label for="authEmail">Email</label><input id="authEmail" class="input" type="email" required autocomplete="email"></div>
+        <div class="field"><label for="authPassword">Kata sandi</label><input id="authPassword" class="input" type="password" required minlength="6" autocomplete="current-password"></div>
+        <div class="row"><button class="btn" type="submit">Masuk</button><button class="btn secondary" type="button" id="signupBtn">Daftar</button></div>
+        <p class="small muted">Jika konfirmasi email diaktifkan, periksa email setelah mendaftar.</p>
+      </form>`);
+    const getCredentials = () => ({
+      email: document.getElementById('authEmail').value.trim(),
+      password: document.getElementById('authPassword').value
+    });
+    document.getElementById('authForm').addEventListener('submit', async e => {
+      e.preventDefault();
+      const {error} = await client.auth.signInWithPassword(getCredentials());
+      if (error) return toast(error.message, true);
+      closeModal();
+      toast('Berhasil masuk.');
+    });
+    document.getElementById('signupBtn').addEventListener('click', async () => {
+      const creds = getCredentials();
+      if (!creds.email || creds.password.length < 6) return toast('Isi email dan kata sandi minimal 6 karakter.', true);
+      const {data, error} = await client.auth.signUp(creds);
+      if (error) return toast(error.message, true);
+      closeModal();
+      toast(data.session ? 'Akun berhasil dibuat.' : 'Akun dibuat. Periksa email untuk konfirmasi.');
+    });
+  }
+
+  async function initializeSession() {
+    if (!client) return;
+    const {data, error} = await client.auth.getSession();
+    if (error) console.error(error);
+    session = data?.session || null;
+    updateNav();
+  }
+
+  async function loadData() {
+    if (!client) return;
+    const {data, error} = await client.from('episodes').select('*').eq('status','published').order('published_at', {ascending:false, nullsFirst:false}).order('created_at',{ascending:false});
+    if (error) throw error;
+    episodes = data || [];
+    favorites = new Set();
+    if (session) {
+      const result = await client.from('favorites').select('episode_id').eq('user_id', session.user.id);
+      if (result.error) throw result.error;
+      favorites = new Set((result.data || []).map(x => x.episode_id));
+    }
+  }
+
+  function configurationNotice() {
+    return `<div class="wrap section"><div class="notice"><strong>Supabase belum terhubung.</strong> Klik <button class="btn secondary smallbtn" data-settings>Pengaturan</button>, lalu masukkan Project URL dan key publik. Pastikan SQL tabel dan kebijakan RLS sudah dijalankan.</div></div>`;
+  }
+
+  async function refreshAndRender() {
+    const version = ++renderVersion;
+    if (!client) {
+      app.innerHTML = configurationNotice();
+      return;
+    }
+    app.innerHTML = '<div class="loading">Memuat episode…</div>';
+    try {
+      await loadData();
+      if (version !== renderVersion) return;
+      await renderRoute(version);
+    } catch (error) {
+      if (version !== renderVersion) return;
+      app.innerHTML = `<div class="wrap section"><div class="notice error"><strong>Gagal memuat data:</strong> ${escapeHTML(error.message || 'Kesalahan koneksi.')}<br><span class="small">Periksa URL, key publik, koneksi internet, serta SQL dan RLS di Supabase.</span></div><button class="btn secondary" data-retry>Coba lagi</button></div>`;
+    }
+  }
+
+  function card(ep) {
+    const image = safeURL(ep.thumbnail_url);
+    const duration = formatDuration(ep.duration_seconds);
+    return `<article class="card">
+      <a href="#/episode/${encodeURIComponent(ep.slug)}" class="thumb">
+        ${image ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(ep.title)}" loading="lazy" onerror="this.style.display='none'">` : '<span class="placeholder">▶</span>'}
+        ${duration ? `<span class="duration">${escapeHTML(duration)}</span>` : ''}
+      </a>
+      <div class="cardbody">
+        <span class="tag">${escapeHTML(ep.category)}</span>
+        <h3><a href="#/episode/${encodeURIComponent(ep.slug)}">${escapeHTML(ep.title)}</a></h3>
+        <p>${escapeHTML(ep.description || 'Jelajahi episode ini.')}</p>
+        <div class="cardfooter"><a class="small" href="#/episode/${encodeURIComponent(ep.slug)}">Lihat episode →</a><button class="iconbtn" data-fav="${escapeHTML(ep.id)}" aria-label="Favorit" title="Favorit">${favorites.has(ep.id) ? '♥' : '♡'}</button></div>
+      </div>
+    </article>`;
+  }
+
+  function cards(list, emptyText = 'Belum ada episode yang tersedia.') {
+    return list.length ? list.map(card).join('') : `<div class="empty">${escapeHTML(emptyText)}</div>`;
+  }
+
+  function home() {
+    const featured = episodes.filter(e => e.is_featured);
+    const latest = episodes.slice(0, 8);
+    const categories = [...new Set(episodes.map(e => e.category).filter(Boolean))];
+    return `<section class="hero"><div class="wrap"><div class="hero-inner">
+      <div class="eyebrow">Kisah penuh makna</div><h1>Temukan inspirasi dari setiap kisah.</h1>
+      <p>Jelajahi kumpulan episode pilihan untuk ditonton dan dinikmati kapan saja.</p>
+      <a class="btn" href="#/katalog">Jelajahi episode →</a>
+    </div></div></section>
+    <section class="section"><div class="wrap"><div class="between section-head"><div><h2>Episode terbaru</h2><p class="muted">Temukan kisah yang baru ditambahkan.</p></div><a class="small" href="#/katalog">Lihat semua →</a></div><div class="grid">${cards(latest)}</div></div></section>
+    ${featured.length ? `<section class="section alt"><div class="wrap"><div class="section-head"><h2>Episode pilihan</h2><p class="muted">Pilihan untuk menemani waktu Anda.</p></div><div class="grid">${cards(featured.slice(0,8))}</div></div></section>` : ''}
+    ${categories.slice(0,4).map(category => `<section class="section"><div class="wrap"><div class="between section-head"><div><h2>${escapeHTML(category)}</h2><p class="muted">Pilihan episode dalam kategori ini.</p></div><a class="small" href="#/katalog?category=${encodeURIComponent(category)}">Lihat semua →</a></div><div class="grid">${cards(episodes.filter(e => e.category === category).slice(0,4))}</div></div></section>`).join('')}`;
+  }
+
+  function catalog() {
+    return `<section class="section"><div class="wrap">
+      <h1 class="page-title">Katalog episode</h1><p class="muted">Cari dan jelajahi kisah berdasarkan kategori.</p>
+      <div class="toolbar"><input id="searchInput" class="input" placeholder="Cari judul, deskripsi, atau tag…"><select id="categoryFilter"><option value="">Semua kategori</option>${[...new Set(episodes.map(e => e.category).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'id')).map(c => `<option value="${escapeHTML(c)}">${escapeHTML(c)}</option>`).join('')}</select><select id="sortFilter"><option value="newest">Terbaru</option><option value="title">Judul A–Z</option><option value="oldest">Terlama</option></select></div>
+      <p class="muted small" id="resultCount"></p><div class="grid" id="catalogGrid"></div>
+    </div></section>`;
+  }
+
+  function applyCatalogFilters() {
+    const search = document.getElementById('searchInput');
+    if (!search) return;
+    const query = search.value.trim().toLocaleLowerCase('id');
+    const category = document.getElementById('categoryFilter').value;
+    const sort = document.getElementById('sortFilter').value;
+    let filtered = episodes.filter(e => {
+      const text = [e.title, e.description, e.category, ...(e.tags || [])].join(' ').toLocaleLowerCase('id');
+      return (!query || text.includes(query)) && (!category || e.category === category);
+    });
+    if (sort === 'title') filtered.sort((a,b) => a.title.localeCompare(b.title, 'id'));
+    if (sort === 'oldest') filtered.reverse();
+    document.getElementById('resultCount').textContent = `${filtered.length} episode ditemukan`;
+    document.getElementById('catalogGrid').innerHTML = cards(filtered, 'Tidak ada episode yang cocok.');
+  }
+
+  function playerHTML(raw) {
+    const url = safeURL(raw);
+    if (!url) return '<div>Video belum tersedia untuk episode ini.</div>';
+    const parsed = new URL(url);
+    const host = parsed.hostname.toLowerCase();
+    let videoId = '';
+    if (host === 'youtu.be') videoId = parsed.pathname.slice(1).split('/')[0];
+    if (['youtube.com','www.youtube.com','m.youtube.com'].includes(host)) {
+      videoId = parsed.searchParams.get('v') || (parsed.pathname.startsWith('/embed/') ? parsed.pathname.split('/')[2] : '');
+    }
+    if (videoId && /^[a-zA-Z0-9_-]{11}$/.test(videoId)) {
+      return `<iframe src="https://www.youtube-nocookie.com/embed/${escapeHTML(videoId)}" title="Pemutar video" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+    }
+    if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
+      return `<video controls playsinline preload="metadata" src="${escapeHTML(url)}">Browser Anda tidak mendukung pemutar video.</video>`;
+    }
+    return `<div style="padding:20px">Format tautan ini tidak dapat diputar langsung.<br><br><a class="btn" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">Buka sumber video ↗</a></div>`;
+  }
+
+  function detail(slug) {
+    const ep = episodes.find(e => e.slug === slug);
+    if (!ep) return `<section class="section"><div class="wrap"><div class="empty">Episode tidak ditemukan atau belum diterbitkan.<br><br><a class="btn secondary" href="#/katalog">Kembali ke katalog</a></div></div></section>`;
+    return `<section class="section"><div class="wrap">
+      <p class="small"><a href="#/katalog">← Kembali ke katalog</a></p>
+      <div class="detail-grid"><div>
+        <div class="player">${playerHTML(ep.video_url)}</div>
+        <p class="tag">${escapeHTML(ep.category)}</p><h1 class="page-title">${escapeHTML(ep.title)}</h1>
+        <div class="meta"><span>${formatDuration(ep.duration_seconds) ? '⏱ ' + escapeHTML(formatDuration(ep.duration_seconds)) : ''}</span>${ep.episode_number ? `<span>Episode ${escapeHTML(ep.episode_number)}</span>` : ''}</div>
+        <p class="description">${escapeHTML(ep.description || 'Belum ada deskripsi.')}</p>
+        <button class="btn secondary" data-fav="${escapeHTML(ep.id)}">${favorites.has(ep.id) ? '♥ Hapus dari favorit' : '♡ Simpan ke favorit'}</button>
+      </div><aside><div class="panel"><h3>Episode lainnya</h3><div class="stack">${episodes.filter(e => e.id !== ep.id).slice(0,5).map(e => `<a href="#/episode/${encodeURIComponent(e.slug)}"><span class="tag">${escapeHTML(e.category)}</span><br><strong>${escapeHTML(e.title)}</strong></a>`).join('') || '<span class="muted">Belum ada episode lain.</span>'}</div></div></aside></div>
+    </div></section>`;
+  }
+
+  function favoritePage() {
+    if (!session) return `<section class="section"><div class="wrap"><h1 class="page-title">Favorit saya</h1><div class="empty">Masuk untuk menyimpan dan melihat episode favorit.<br><br><button class="btn" data-login>Masuk</button></div></div></section>`;
+    const list = episodes.filter(e => favorites.has(e.id));
+    return `<section class="section"><div class="wrap"><h1 class="page-title">Favorit saya</h1><p class="muted">Kumpulan episode yang Anda simpan.</p><div class="grid">${cards(list, 'Belum ada episode favorit.')}</div></div></section>`;
+  }
+
+  async function adminPage(version) {
+    if (!session) return `<section class="section"><div class="wrap"><div class="empty">Silakan masuk sebagai admin.<br><br><button class="btn" data-login>Masuk</button></div></div></section>`;
+    if (!isAdmin()) return `<section class="section"><div class="wrap"><div class="notice error">Akun ini tidak memiliki akses admin. Pastikan app_metadata.role bernilai admin, lalu masuk ulang.</div></div></section>`;
+    const {data, error} = await client.from('episodes').select('*').order('created_at',{ascending:false});
+    if (error) throw error;
+    if (version !== renderVersion) return '';
+    adminEpisodes = data || [];
+    return `<section class="section"><div class="wrap">
+      <div class="between"><div><h1 class="page-title">Dashboard Admin</h1><p class="muted">Kelola episode, media, dan status publikasi.</p></div><button class="btn" data-add>＋ Tambah episode</button></div>
+      <div class="notice small">Masuk sebagai ${escapeHTML(session.user.email || 'admin')}. Gunakan hanya materi dan tautan yang Anda berhak gunakan.</div>
+      <div class="panel"><div class="between"><h3>Daftar episode</h3><span class="small muted">${adminEpisodes.length} episode</span></div>
+      <div class="tablewrap"><table class="table"><thead><tr><th>Judul</th><th>Kategori</th><th>Status</th><th>Pilihan</th><th>Aksi</th></tr></thead><tbody>
+      ${adminEpisodes.length ? adminEpisodes.map(ep => `<tr><td><strong>${escapeHTML(ep.title)}</strong><br><span class="small muted">${escapeHTML(ep.slug)}</span></td><td>${escapeHTML(ep.category)}</td><td><span class="badge ${ep.status === 'draft' ? 'draft' : ''}">${ep.status === 'published' ? 'Terbit' : 'Draft'}</span></td><td>${ep.is_featured ? 'Ya' : '—'}</td><td><div class="row"><button class="btn secondary smallbtn" data-edit="${escapeHTML(ep.id)}">Edit</button><button class="btn danger smallbtn" data-delete="${escapeHTML(ep.id)}">Hapus</button></div></td></tr>`).join('') : '<tr><td colspan="5" class="muted">Belum ada episode. Klik Tambah episode.</td></tr>'}
+      </tbody></table></div></div>
+    </div></section>`;
+  }
+
+  function slugify(value) {
+    return value.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+  }
+
+  function showEpisodeForm(id = null) {
+    const ep = id ? adminEpisodes.find(item => item.id === id) : null;
+    if (id && !ep) return toast('Episode tidak ditemukan.', true);
+    openModal(`
+      <div class="between"><h2>${ep ? 'Edit episode' : 'Tambah episode'}</h2><button class="iconbtn" data-close aria-label="Tutup">×</button></div>
+      <p class="small muted">Simpan sebagai draft atau terbitkan ke katalog publik.</p>
+      <form id="episodeForm" class="formgrid">
+        <div class="field"><label for="title">Judul *</label><input class="input" id="title" required value="${escapeHTML(ep?.title || '')}"></div>
+        <div class="field"><label for="slug">Slug *</label><input class="input" id="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" value="${escapeHTML(ep?.slug || '')}" placeholder="judul-episode"></div>
+        <div class="field"><label for="category">Kategori *</label><input class="input" id="category" required value="${escapeHTML(ep?.category || '')}" placeholder="Misalnya: Kisah Al-Qur’an"></div>
+        <div class="field"><label for="episodeNumber">Nomor episode</label><input class="input" id="episodeNumber" type="number" min="1" step="1" value="${escapeHTML(ep?.episode_number ?? '')}"></div>
+        <div class="field full"><label for="description">Deskripsi</label><textarea id="description">${escapeHTML(ep?.description || '')}</textarea></div>
+        <div class="field"><label for="thumbnail">URL gambar</label><input class="input" id="thumbnail" type="url" value="${escapeHTML(ep?.thumbnail_url || '')}" placeholder="https://..."></div>
+        <div class="field"><label for="video">URL video</label><input class="input" id="video" type="url" value="${escapeHTML(ep?.video_url || '')}" placeholder="YouTube atau URL MP4"></div>
+        <div class="field"><label for="duration">Durasi dalam detik</label><input class="input" id="duration" type="number" min="0" step="1" value="${escapeHTML(ep?.duration_seconds ?? '')}"></div>
+        <div class="field"><label for="tags">Tag, pisahkan dengan koma</label><input class="input" id="tags" value="${escapeHTML((ep?.tags || []).join(', '))}" placeholder="kisah, edukasi"></div>
+        <div class="field"><label for="status">Status</label><select id="status"><option value="draft" ${ep?.status !== 'published' ? 'selected' : ''}>Draft</option><option value="published" ${ep?.status === 'published' ? 'selected' : ''}>Terbit</option></select></div>
+        <div class="field"><label>Pengaturan</label><label class="check"><input type="checkbox" id="featured" ${ep?.is_featured ? 'checked' : ''}> Episode pilihan</label></div>
+        <div class="full row"><button class="btn" type="submit">Simpan episode</button><button class="btn outline" type="button" data-close>Batal</button></div>
+      </form>`, true);
+    const title = document.getElementById('title');
+    const slug = document.getElementById('slug');
+    let slugEdited = !!ep;
+    slug.addEventListener('input', () => { slugEdited = true; });
+    title.addEventListener('input', () => { if (!slugEdited) slug.value = slugify(title.value); });
+    document.getElementById('episodeForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      const button = event.submitter;
+      button.disabled = true;
+      const status = document.getElementById('status').value;
+      const thumbnail = document.getElementById('thumbnail').value.trim();
+      const video = document.getElementById('video').value.trim();
+      if ((thumbnail && !safeURL(thumbnail)) || (video && !safeURL(video))) {
+        button.disabled = false;
+        return toast('Tautan media harus menggunakan http atau https.', true);
+      }
+      const durationValue = document.getElementById('duration').value;
+      const numberValue = document.getElementById('episodeNumber').value;
+      const payload = {
+        title: title.value.trim(),
+        slug: slug.value.trim(),
+        category: document.getElementById('category').value.trim(),
+        description: document.getElementById('description').value.trim(),
+        thumbnail_url: thumbnail || null,
+        video_url: video || null,
+        duration_seconds: durationValue === '' ? null : Number(durationValue),
+        episode_number: numberValue === '' ? null : Number(numberValue),
+        tags: document.getElementById('tags').value.split(',').map(t => t.trim()).filter(Boolean),
+        status,
+        is_featured: document.getElementById('featured').checked,
+        published_at: status === 'published' ? (ep?.published_at || new Date().toISOString()) : (ep?.published_at || null)
+      };
+      try {
+        const result = ep
+          ? await client.from('episodes').update(payload).eq('id', ep.id).select('id')
+          : await client.from('episodes').insert(payload).select('id');
+        if (result.error) throw result.error;
+        if (!result.data?.length) throw new Error('Tidak ada data tersimpan. Periksa hak akses admin.');
+        closeModal();
+        toast('Episode berhasil disimpan.');
+        await refreshAndRender();
+      } catch (error) {
+        toast(error.message || 'Gagal menyimpan episode.', true);
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+
+  async function toggleFavorite(id) {
+    if (!session) {
+      toast('Silakan masuk untuk menyimpan favorit.');
+      return showAuth();
+    }
+    try {
+      if (favorites.has(id)) {
+        const {error} = await client.from('favorites').delete().eq('user_id', session.user.id).eq('episode_id', id);
+        if (error) throw error;
+        toast('Dihapus dari favorit.');
+      } else {
+        const {error} = await client.from('favorites').insert({user_id:session.user.id, episode_id:id});
+        if (error) throw error;
+        toast('Ditambahkan ke favorit.');
+      }
+      await refreshAndRender();
+    } catch (error) { toast(error.message || 'Gagal memperbarui favorit.', true); }
+  }
+
+  async function deleteEpisode(id) {
+    const ep = adminEpisodes.find(item => item.id === id);
+    if (!ep || !confirm(`Hapus episode "${ep.title}"? Favorit terkait juga akan terhapus.`)) return;
+    const {data, error} = await client.from('episodes').delete().eq('id', id).select('id');
+    if (error) return toast(error.message, true);
+    if (!data?.length) return toast('Episode tidak terhapus. Periksa hak akses admin.', true);
+    toast('Episode dihapus.');
+    refreshAndRender();
+  }
+
+  async function renderRoute(version) {
+    const hash = location.hash.slice(1) || '/';
+    const [path, queryString = ''] = hash.split('?');
+    let html;
+    if (path === '/') html = home();
+    else if (path === '/katalog') html = catalog();
+    else if (path === '/favorit') html = favoritePage();
+    else if (path === '/admin') html = await adminPage(version);
+    else if (path.startsWith('/episode/')) {
+      let slug = '';
+      try { slug = decodeURIComponent(path.slice('/episode/'.length)); } catch {}
+      html = detail(slug);
+    } else html = '<div class="wrap section"><div class="empty">Halaman tidak ditemukan. <a href="#/">Kembali ke beranda</a></div></div>';
+    if (version !== renderVersion) return;
+    app.innerHTML = html;
+    if (path === '/katalog') {
+      const category = new URLSearchParams(queryString).get('category') || '';
+      document.getElementById('categoryFilter').value = category;
+      document.getElementById('searchInput').addEventListener('input', () => {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(applyCatalogFilters, 150);
+      });
+      document.getElementById('categoryFilter').addEventListener('change', applyCatalogFilters);
+      document.getElementById('sortFilter').addEventListener('change', applyCatalogFilters);
+      applyCatalogFilters();
+    }
+  }
+
+  document.addEventListener('click', async event => {
+    const target = event.target.closest('button');
+    if (!target) return;
+    if (target.id === 'settingsBtn' || target.hasAttribute('data-settings')) return showSettings();
+    if (target.hasAttribute('data-close')) return closeModal();
+    if (target.hasAttribute('data-login')) return showAuth();
+    if (target.hasAttribute('data-retry')) return refreshAndRender();
+    if (target.hasAttribute('data-fav')) return toggleFavorite(target.dataset.fav);
+    if (target.hasAttribute('data-add')) return showEpisodeForm();
+    if (target.hasAttribute('data-edit')) return showEpisodeForm(target.dataset.edit);
+    if (target.hasAttribute('data-delete')) return deleteEpisode(target.dataset.delete);
+    if (target.id === 'authBtn') {
+      if (!session) return showAuth();
+      if (!confirm('Keluar dari akun?')) return;
+      const {error} = await client.auth.signOut();
+      if (error) toast(error.message, true);
+      else toast('Anda telah keluar.');
+    }
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeModal();
+  });
+  window.addEventListener('hashchange', () => {
+    window.scrollTo(0,0);
+    refreshAndRender();
+  });
+
+  async function start() {
+    if (!window.supabase) {
+      app.innerHTML = '<div class="wrap section"><div class="notice error">Library Supabase gagal dimuat. Periksa koneksi internet dan akses CDN, lalu muat ulang halaman.</div></div>';
+      return;
+    }
+    connect();
+    await initializeSession();
+    await refreshAndRender();
+  }
+
+  start();
+})();
+</script>
+</body>
+</html>
